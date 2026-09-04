@@ -14,7 +14,7 @@ class LeafletDetail extends React.Component {
   async componentDidMount() {
     try {
       const response = await axios.get(
-        "http://jkintl.co.kr:10337/api/leaflets/" +
+        "https://api.jkintl.co.kr/api/leaflets/" +
           String(this.props.params.id) +
           "?populate=*"
       );
@@ -47,7 +47,7 @@ class LeafletDetail extends React.Component {
             {mainImages.map((image, index) => (
               <li className="imgWrap" key={index}>
                 <img
-                  src={"http://jkintl.co.kr:10337" + image?.attributes?.url}
+                  src={"https://api.jkintl.co.kr" + image?.attributes?.url}
                   className="img800"
                   alt={`Image ${index + 1}`}
                 />

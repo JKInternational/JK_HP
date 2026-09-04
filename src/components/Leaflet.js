@@ -14,7 +14,7 @@ class Leaflet extends React.Component {
 
   componentDidMount() {
     axios
-      .get("http://jkintl.co.kr:10337/api/leaflets?populate=*")
+      .get("https://api.jkintl.co.kr/api/leaflets?populate=*")
       .then((response) => {
         this.setState({ leaflets: response.data.data });
       });
@@ -156,7 +156,7 @@ class Leaflet extends React.Component {
                       <li className="imgAlign">
                         <img
                           src={
-                            "http://jkintl.co.kr:10337" +
+                            "https://api.jkintl.co.kr" +
                             leaflet.attributes.indexImage.data[0].attributes.url
                           }
                           className="edge"

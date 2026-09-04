@@ -45,7 +45,7 @@ class Main extends React.Component {
 
     try {
       const response = await axios.get(
-        "http://jkintl.co.kr:10337/api/carousels?populate=*&sort=priority:desc&filters[post]=on"
+        "https://api.jkintl.co.kr/api/carousels?populate=*&sort=priority:desc&filters[post]=on"
       );
       const carousels = response.data.data; // response.data.data로 수정
 
@@ -58,7 +58,7 @@ class Main extends React.Component {
 
     try {
       const response = await axios.get(
-        "http://jkintl.co.kr:10337/api/items/?_limit=-1&populate=*&filters[newArrival]=1&sort[0]=newArrivalOrder:desc"
+        "https://api.jkintl.co.kr/api/items/?_limit=-1&populate=*&filters[newArrival]=1&sort[0]=newArrivalOrder:desc"
       );
       /* 통신이 잘 됐고, 그 결과가 있고, 그 결과에 strapi 에서 주는 data 가 있고, 그 data가 array인경우 (array는 map이라는 함수가 있음) */
       if (
@@ -106,7 +106,7 @@ class Main extends React.Component {
 
     try {
       const response = await axios.get(
-        "http://jkintl.co.kr:10337/api/items/?_limit=-1&populate=*&filters[bestItem]=1&sort[0]=bestItemOrder:desc"
+        "https://api.jkintl.co.kr/api/items/?_limit=-1&populate=*&filters[bestItem]=1&sort[0]=bestItemOrder:desc"
       );
 
       if (
@@ -138,7 +138,7 @@ class Main extends React.Component {
 
     try {
       const response = await axios.get(
-        "http://jkintl.co.kr:10337/api/movies?populate=*&pagination[limit]=-1"
+        "https://api.jkintl.co.kr/api/movies?populate=*&pagination[limit]=-1"
       );
       const movies = response.data.data;
 
@@ -173,7 +173,7 @@ class Main extends React.Component {
 
   fetchPreviousValue = async () => {
     try {
-      const response = await axios.get("http://jkintl.co.kr:10337/api/admins");
+      const response = await axios.get("https://api.jkintl.co.kr/api/admins");
       const data = response.data.data[0].attributes;
 
       this.setState({
@@ -199,7 +199,7 @@ class Main extends React.Component {
 
   fetchPreviousValue = async () => {
     try {
-      const response = await axios.get("http://jkintl.co.kr:10337/api/admins");
+      const response = await axios.get("https://api.jkintl.co.kr/api/admins");
       const data = response.data.data[0].attributes;
 
       this.setState({
@@ -240,7 +240,7 @@ class Main extends React.Component {
     };
 
     try {
-      await axios.put("http://jkintl.co.kr:10337/api/admins/1", requestData);
+      await axios.put("https://api.jkintl.co.kr/api/admins/1", requestData);
       console.log("데이터 전송 성공");
       this.setState(updatedValues);
     } catch (error) {
@@ -272,7 +272,7 @@ class Main extends React.Component {
   resetVisitorCounts = async () => {
     try {
       // 서버에 방문자 수를 리셋하는 POST 요청을 보냅니다.
-      await axios.post("http://jkintl.co.kr:10337/api/reset-visitors");
+      await axios.post("https://api.jkintl.co.kr/api/reset-visitors");
       console.log("방문자 수 초기화 요청 성공");
       // 필요한 경우 초기화 성공 메시지를 사용자에게 표시할 수 있습니다.
     } catch (error) {
@@ -376,7 +376,7 @@ class Main extends React.Component {
                     <img
                       className="bannerImg"
                       src={
-                        "http://jkintl.co.kr:10337" +
+                        "https://api.jkintl.co.kr" +
                         carousel.attributes.image_deskTop.data[0].attributes.url
                       }
                       alt={
@@ -398,7 +398,7 @@ class Main extends React.Component {
                     <img
                       className="bannerImg"
                       src={
-                        "http://jkintl.co.kr:10337" +
+                        "https://api.jkintl.co.kr" +
                         carousel.attributes.image_Mobile.data[0].attributes.url
                       }
                       alt={
@@ -458,7 +458,7 @@ class Main extends React.Component {
                                           <img
                                             className="stuffBoxImg"
                                             src={
-                                              "http://jkintl.co.kr:10337" +
+                                              "https://api.jkintl.co.kr" +
                                               singleItem.attributes.indexImage
                                                 .data.attributes.url
                                             }
@@ -514,7 +514,7 @@ class Main extends React.Component {
                                           <img
                                             className="stuffBoxImg"
                                             src={
-                                              "http://jkintl.co.kr:10337" +
+                                              "https://api.jkintl.co.kr" +
                                               singleItem.attributes.indexImage
                                                 .data.attributes.url
                                             }

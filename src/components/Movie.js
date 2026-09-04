@@ -18,7 +18,7 @@ class Movie extends Component {
 
     axios
       .get(
-        "http://jkintl.co.kr:10337/api/movies?populate=&pagination[limit]=-1"
+        "https://api.jkintl.co.kr/api/movies?populate=&pagination[limit]=-1"
       )
       .then((response) => {
         const movies = response.data.data;

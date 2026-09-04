@@ -18,7 +18,7 @@ class Detail extends React.Component {
   componentDidMount = async () => {
     try {
       const response = await axios.get(
-        "http://jkintl.co.kr:10337/api/items/" +
+        "https://api.jkintl.co.kr/api/items/" +
           String(this.props.params.id) +
           "?populate=*"
       );
@@ -57,7 +57,7 @@ class Detail extends React.Component {
                     src={
                       this.state.data.data &&
                       this.state.data.data.data.attributes.mainImage.data
-                        ? "http://jkintl.co.kr:10337" +
+                        ? "https://api.jkintl.co.kr" +
                           this.state.data.data.data.attributes.mainImage.data
                             .attributes.url
                         : ""
@@ -130,9 +130,9 @@ class Detail extends React.Component {
             </li>
           </ul>
           {/* <img className='bottomImg' src={ this.state.data.data && this.state.data.data.data.attributes.detailImage.data ?
-                    "http://jkintl.co.kr:10337" + this.state.data.data.data.attributes.detailImage.data[0].attributes.url : ""  } />
+                    "https://api.jkintl.co.kr" + this.state.data.data.data.attributes.detailImage.data[0].attributes.url : ""  } />
           <img className='bottomImg' src={ this.state.data.data && this.state.data.data.data.attributes.detailImage.data ?
-                    "http://jkintl.co.kr:10337" + this.state.data.data.data.attributes.detailImage.data[1].attributes.url : ""  } /> */}
+                    "https://api.jkintl.co.kr" + this.state.data.data.data.attributes.detailImage.data[1].attributes.url : ""  } /> */}
 
           {this.state.data.data &&
           this.state.data.data.data.attributes.detailImage.data
@@ -142,7 +142,7 @@ class Detail extends React.Component {
                     <>
                       <img
                         className="bottomImg"
-                        src={"http://jkintl.co.kr:10337" + item.attributes.url}
+                        src={"https://api.jkintl.co.kr" + item.attributes.url}
                       />
                       <br></br>
                       <br></br>

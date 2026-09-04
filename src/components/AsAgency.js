@@ -13,7 +13,7 @@ class AsAgency extends Component {
 
   componentDidMount() {
     axios
-      .get("http://jkintl.co.kr:10337/api/agencies?populate=*")
+      .get("https://api.jkintl.co.kr/api/agencies?populate=*")
       .then((response) => {
         const serviceCenters = response.data.data;
 

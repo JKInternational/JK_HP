@@ -16,7 +16,7 @@ class CountingMachine extends Component {
 
   fetchVisitorCounts = () => {
     axios
-      .get("http://jkintl.co.kr:10337/api/admins")
+      .get("https://api.jkintl.co.kr/api/admins")
       .then((response) => {
         const { day, week, month, year, total } =
           response.data.data[0].attributes;

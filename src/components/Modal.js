@@ -133,7 +133,7 @@ class ModalContainer extends React.Component {
 
   fetchModalsData = () => {
     axios
-      .get("http://jkintl.co.kr:10337/api/modals?populate=*")
+      .get("https://api.jkintl.co.kr/api/modals?populate=*")
       .then((response) => {
         const data = response.data.data;
         if (data && data.length > 0) {
@@ -145,7 +145,7 @@ class ModalContainer extends React.Component {
                 item?.attributes?.display
             )
             .map((item) => ({
-              modalImageUrl: `http://jkintl.co.kr:10337${item.attributes.content.data.attributes.url}`,
+              modalImageUrl: `https://api.jkintl.co.kr${item.attributes.content.data.attributes.url}`,
               modalRedirectUrl: item.attributes.address,
             }));
           this.setState({ modalsData, loading: false });

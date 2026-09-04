@@ -33,7 +33,7 @@ class Blueshark extends React.Component {
     try {
       this.setState({ loading: true });
       const { category } = this.state;
-      let apiUrl = `http://jkintl.co.kr:10337/api/items/?populate=*&filters[brand][0]=blueshark&pagination[page]=1&pagination[pageSize]=200`;
+      let apiUrl = `https://api.jkintl.co.kr/api/items/?populate=*&filters[brand][0]=blueshark&pagination[page]=1&pagination[pageSize]=200`;
       if (category) {
         apiUrl += `&filters[category][0]=${category}`;
       }
@@ -134,7 +134,7 @@ class Blueshark extends React.Component {
                           <img
                             className="stuffBoxImg"
                             src={
-                              "http://jkintl.co.kr:10337" +
+                              "https://api.jkintl.co.kr" +
                               item.attributes.indexImage.data.attributes.url
                             }
                             alt={item.attributes.name} // alt 속성 추가

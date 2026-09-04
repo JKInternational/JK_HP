@@ -17,7 +17,7 @@ const KakaoShareButtonLeaflet = (props) => {
     console.log(name);
 
     const dataImg =
-      "http://jkintl.co.kr:10337" +
+      "https://api.jkintl.co.kr" +
       leaflet.leaflet.attributes?.mainImage?.data?.[0]?.attributes?.url;
     console.log(dataImg);
 

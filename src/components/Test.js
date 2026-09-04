@@ -24,7 +24,7 @@ class Test extends Component {
       };
 
       axios
-        .put("http://jkintl.co.kr:10337/api/admins/1", requestData)
+        .put("https://api.jkintl.co.kr/api/admins/1", requestData)
         .then(() => {
           console.log("Data sent successfully");
           this.setState({ previousValue: previousValue + newValue }); // 이전 값 업데이트

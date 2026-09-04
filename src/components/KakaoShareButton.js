@@ -26,7 +26,7 @@ const KakaoShareButton = (props) => {
       itemInfo.data &&
       itemInfo.data.attributes &&
       itemInfo.data.attributes.mainImage
-        ? "http://jkintl.co.kr:10337" +
+        ? "https://api.jkintl.co.kr" +
           itemInfo.data.attributes.mainImage.data.attributes.url
         : "";
 
