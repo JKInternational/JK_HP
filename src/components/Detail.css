@@ -66,6 +66,14 @@ a:active {
 .bottomImg {
   width: 60%;
   height: auto;
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+/* 마지막 상세 이미지 아래 여백 (분할 이미지 사이에는 간격 없음) */
+.bottomImg:last-child {
+  margin-bottom: 60px;
 }
 
 .topLeft {
@@ -169,7 +177,11 @@ td {
   .bottomImg {
     width: 90%;
     height: auto;
-    padding: 10px;
+    padding: 0;
+  }
+
+  .bottomImg:last-child {
+    margin-bottom: 20px;
   }
 
   .topTitle {

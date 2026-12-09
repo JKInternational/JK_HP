@@ -137,20 +137,14 @@ class Detail extends React.Component {
           {this.state.data.data &&
           this.state.data.data.data.attributes.detailImage.data
             ? this.state.data.data.data.attributes.detailImage.data.map(
-                (item) => {
-                  return (
-                    <>
-                      <img
-                        className="bottomImg"
-                        src={"https://api.jkintl.co.kr" + item.attributes.url}
-                      />
-                      <br></br>
-                      <br></br>
-                      <br></br>
-                      <br></br>
-                    </>
-                  );
-                }
+                (item) => (
+                  <img
+                    key={item.id}
+                    className="bottomImg"
+                    src={"https://api.jkintl.co.kr" + item.attributes.url}
+                    alt=""
+                  />
+                )
               )
             : ""}
         </div>
