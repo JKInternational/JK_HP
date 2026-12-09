@@ -127,7 +127,7 @@ class SearchPage extends React.Component {
           </div>
 
           <div className="navbar_search1">
-            <form action="searchpage">
+            <form action="/searchpage">
               <input type="text" name="searchword" placeholder="상품 검색" />
               {/* <Link to="searchpage"> */}
               <input type="submit" value="" id="searchBtn" />

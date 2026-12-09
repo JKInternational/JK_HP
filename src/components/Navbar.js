@@ -73,7 +73,7 @@ class Navbar extends React.Component {
             </ul>
 
             <div className="navbar_search">
-              <form action="searchpage">
+              <form action="/searchpage">
                 <input
                   type="text"
                   name="searchword"
