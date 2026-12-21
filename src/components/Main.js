@@ -7,13 +7,17 @@ import jk_logo from "./imgs/jk_logo.svg";
 import Modal from "./Modal";
 
 import React from "react";
-import YouTube from "react-youtube";
 import "./Main.css";
 import { Link } from "react-router-dom";
 import Carousel, { CarouselItem } from "./Carousel";
 import { ScrollMenu } from "react-horizontal-scrolling-menu";
 import "./hideScrollbar.css";
 import axios from "axios";
+import formatTags from "./formatTags";
+import VideoThumb from "./VideoThumb";
+
+// 메인에서 NEW ARRIVAL / BEST ITEM 에 보여줄 최대 제품 수
+const MAIN_ITEM_LIMIT = 8;
 
 class Main extends React.Component {
   state = {
@@ -24,6 +28,7 @@ class Main extends React.Component {
     firstMovie: null,
     secondMovie: null,
     thirdMovie: null,
+    playingVideoId: null, // 지금 재생 중인 HOT VIDEO 의 video_id (한 번에 1개만 재생)
     day: null,
     week: null,
     month: null,
@@ -37,28 +42,46 @@ class Main extends React.Component {
   };
 
   componentDidMount = async () => {
+    // 방문자 수 처리는 화면 표시와 별개이므로 기다리지 않고 따로 진행한다.
+    this.startVisitorTracking();
+
+    // 화면에 필요한 데이터는 서로 기다릴 이유가 없으므로 동시에 요청한다.
+    await Promise.all([
+      this.loadCarousels(),
+      this.loadNewArrival(),
+      this.loadBestItem(),
+      this.loadMovies(),
+    ]);
+  };
+
+  startVisitorTracking = async () => {
     // 이전 값으로 데이터 업데이트
     await this.fetchPreviousValue();
     this.updateVisitorCounts();
     // 1분마다 시간을 확인하여 리셋
     this.interval = setInterval(this.checkTimeAndResetCounts, 60000); // 1분마다 확인
+  };
 
+  loadCarousels = async () => {
     try {
       const response = await axios.get(
-        "https://api.jkintl.co.kr/api/carousels?populate=*&sort=priority:desc&filters[post]=on"
+        "https://api.jkintl.co.kr/api/carousels?populate=*&sort=priority:desc&filters[post]=on",
       );
       const carousels = response.data.data; // response.data.data로 수정
 
       // Strapi로부터 가져온 carousel 데이터를 사용하여 state 업데이트
       this.setState({ carousels });
+      this.preloadBanners(carousels);
     } catch (error) {
       console.error("Error fetching carousels: ", error);
       this.setState({ error });
     }
+  };
 
+  loadNewArrival = async () => {
     try {
       const response = await axios.get(
-        "https://api.jkintl.co.kr/api/items/?_limit=-1&populate=*&filters[newArrival]=1&sort[0]=newArrivalOrder:desc"
+        "https://api.jkintl.co.kr/api/items/?_limit=-1&populate=*&filters[newArrival]=1&sort[0]=newArrivalOrder:desc",
       );
       /* 통신이 잘 됐고, 그 결과가 있고, 그 결과에 strapi 에서 주는 data 가 있고, 그 data가 array인경우 (array는 map이라는 함수가 있음) */
       if (
@@ -67,21 +90,22 @@ class Main extends React.Component {
         response.data.data &&
         response.data.data.map
       ) {
+        var limited = response.data.data.slice(0, MAIN_ITEM_LIMIT);
         var grouped = []; //2개씩 묶은것을 넣을 array
         var each = []; //2개씩 묶을 array
         // response.data.data = [item, item, item, item]
-        for (var i = 0; i < response.data.data.length; ++i) {
+        for (var i = 0; i < limited.length; ++i) {
           //현재 index를 2로 나누어 나머지가 0인경우
           //즉 0, 2, 4, 6, ...짝수.
           if (i % 2 == 0) {
             //each라는 array = [ 현재 index의 item ]
             //즉, 현재의 item 1개만 담긴 새로운 array를 만든다.
-            each = [response.data.data[i]];
+            each = [limited[i]];
             //홀수번재 차례
           } else {
             // 홀수번 차례가 되면 each라는 array에 현재 index의 item 을 넣는다.
             // 그러면 당연히 [ 짝수번째, 홀수번째 ] 이렇게 될거고
-            each.push(response.data.data[i]);
+            each.push(limited[i]);
             // [ 작수번쨰, 홀수번째 ] 이 array를 grouped라는 array에 넣는다.
             grouped.push(each);
             // 2개씩 나누어 담을 array 초기화.
@@ -103,10 +127,12 @@ class Main extends React.Component {
     } catch (error) {
       this.setState({ error });
     }
+  };
 
+  loadBestItem = async () => {
     try {
       const response = await axios.get(
-        "https://api.jkintl.co.kr/api/items/?_limit=-1&populate=*&filters[bestItem]=1&sort[0]=bestItemOrder:desc"
+        "https://api.jkintl.co.kr/api/items/?_limit=-1&populate=*&filters[bestItem]=1&sort[0]=bestItemOrder:desc",
       );
 
       if (
@@ -115,13 +141,14 @@ class Main extends React.Component {
         response.data.data &&
         response.data.data.map
       ) {
+        var limited = response.data.data.slice(0, MAIN_ITEM_LIMIT);
         var grouped = [];
         var each = [];
-        for (var i = 0; i < response.data.data.length; ++i) {
+        for (var i = 0; i < limited.length; ++i) {
           if (i % 2 == 0) {
-            each = [response.data.data[i]];
+            each = [limited[i]];
           } else {
-            each.push(response.data.data[i]);
+            each.push(limited[i]);
             grouped.push(each);
             each = [];
           }
@@ -135,10 +162,12 @@ class Main extends React.Component {
     } catch (error) {
       this.setState({ error });
     }
+  };
 
+  loadMovies = async () => {
     try {
       const response = await axios.get(
-        "https://api.jkintl.co.kr/api/movies?populate=*&pagination[limit]=-1"
+        "https://api.jkintl.co.kr/api/movies?populate=*&pagination[limit]=-1",
       );
       const movies = response.data.data;
 
@@ -168,6 +197,37 @@ class Main extends React.Component {
     } catch (error) {
       console.error("Error fetching movies: ", error);
       this.setState({ error });
+    }
+  };
+
+  // 지금 화면이 모바일 배너를 쓰는 폭인지 (CSS 의 max-width: 600px 와 같은 기준)
+  isMobileView = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 600px)").matches;
+
+  // 첫 번째 배너 이후의 배너는 첫 화면이 그려진 뒤에 미리 받아 둔다.
+  // (지금 화면에서 쓰지 않는 PC용/모바일용 배너는 받지 않는다.)
+  preloadBanners = (carousels) => {
+    const run = () => {
+      const mobile = this.isMobileView();
+      carousels.slice(1).forEach((carousel) => {
+        const field = mobile
+          ? carousel.attributes.image_Mobile
+          : carousel.attributes.image_deskTop;
+        const url =
+          field && field.data && field.data[0] && field.data[0].attributes.url;
+        if (url) {
+          const img = new Image();
+          img.src = "https://api.jkintl.co.kr" + url;
+        }
+      });
+    };
+    if (document.readyState === "complete") {
+      setTimeout(run, 1500);
+    } else {
+      window.addEventListener("load", () => setTimeout(run, 1500), {
+        once: true,
+      });
     }
   };
 
@@ -295,61 +355,14 @@ class Main extends React.Component {
     }));
   };
 
+  playVideo = (videoId) => {
+    this.setState({ playingVideoId: videoId });
+  };
+
   render() {
-    const opt = {
-      height: "222.75",
-      width: "396",
-      playerVars: {
-        // https://developers.google.com/youtube/player_parameters
-        autoplay: 0,
-      },
-    };
-
-    const opts = {
-      height: "130",
-      width: "214",
-      playerVars: {
-        // https://developers.google.com/youtube/player_parameters
-        autoplay: 0,
-      },
-    };
-
-    const opts1 = {
-      height: "104.0625",
-      width: "185",
-      playerVars: {
-        autoplay: 0,
-      },
-    };
-
-    const opts2 = {
-      height: "95.625",
-      width: "170",
-      playerVars: {
-        autoplay: 0,
-      },
-    };
-
-    const stuffBox = {
-      float: "center",
-      backgroundColor: "white",
-      width: "200px",
-      height: "400px",
-      margin: "10px",
-      padding: "40px",
-    };
-
-    const textBox = {
-      float: "center",
-      backgroundColor: "none",
-      width: "200px",
-      height: "50px",
-      margin: "0px",
-      padding: "0px",
-    };
-
     const { carousels, firstMovie, secondMovie, thirdMovie, error } =
       this.state;
+    const isMobile = this.isMobileView();
 
     if (error) {
       return <div>Error: {error.message}</div>;
@@ -369,12 +382,13 @@ class Main extends React.Component {
           <Modal />
           <div className="carouselContainer">
             <Carousel>
-              {carousels.map((carousel) => (
+              {carousels.map((carousel, index) => (
                 <Link to={carousel.attributes.address} key={carousel.id}>
                   <CarouselItem key={carousel.id}>
                     {/* 이미지 호출 주소 생성 */}
                     <img
                       className="bannerImg"
+                      loading={isMobile || index > 0 ? "lazy" : undefined}
                       src={
                         "https://api.jkintl.co.kr" +
                         carousel.attributes.image_deskTop.data[0].attributes.url
@@ -392,11 +406,12 @@ class Main extends React.Component {
 
           <div className="carouselContainerMobile">
             <Carousel>
-              {carousels.map((carousel) => (
+              {carousels.map((carousel, index) => (
                 <Link to={carousel.attributes.address} key={carousel.id}>
                   <CarouselItem key={carousel.id}>
                     <img
                       className="bannerImg"
+                      loading={!isMobile || index > 0 ? "lazy" : undefined}
                       src={
                         "https://api.jkintl.co.kr" +
                         carousel.attributes.image_Mobile.data[0].attributes.url
@@ -414,7 +429,10 @@ class Main extends React.Component {
 
           <div className="fix_width">
             <div className="deskTop">
-              <div className="section1">NEW ARRIVAL</div>
+              <div className="section1 sectionHead sectionHeadNew">
+                <span className="sectionTitle">NEW ARRIVAL</span>
+                <span className="sectionDesc">새로 출시된 제품</span>
+              </div>
               <div className="scrollArrow">
                 <div id="arrow">
                   <Arrow width="40" height="40" />
@@ -447,32 +465,30 @@ class Main extends React.Component {
                             >
                               {pairItem.map((singleItem) => {
                                 return (
-                                  <ul className="container0">
+                                  <ul className="mainCardWrap" key={singleItem.id}>
                                     <Link
                                       to={"/detail/" + singleItem.id}
-                                      className="stuffBoxSwitch"
-                                      href=""
+                                      className="mainCardLink"
                                     >
-                                      <li id="stuffBox" style={stuffBox}>
-                                        <p>
+                                      <li className="mainCard">
+                                        <div className="mainCardImgBox">
                                           <img
-                                            className="stuffBoxImg"
+                                            className="mainCardImg"
                                             src={
                                               "https://api.jkintl.co.kr" +
-                                              singleItem.attributes.indexImage
-                                                .data.attributes.url
+                                              (singleItem.attributes.indexImage.data.attributes.formats
+                                                ?.medium?.url ||
+                                                singleItem.attributes.indexImage.data.attributes.url)
                                             }
+                                            loading="lazy"
+                                            decoding="async"
+                                            alt={singleItem.attributes.name}
                                           />
+                                        </div>
+                                        <p className="mainCardTag">
+                                          {formatTags(singleItem.attributes.mainDescription)}
                                         </p>
-                                        <p id="stuffName">
-                                          {singleItem.attributes.name}
-                                        </p>
-                                        <p id="stuffSpec" style={textBox}>
-                                          {
-                                            singleItem.attributes
-                                              .mainDescription
-                                          }
-                                        </p>
+                                        <p className="mainCardName">{singleItem.attributes.name}</p>
                                       </li>
                                     </Link>
                                   </ul>
@@ -486,7 +502,10 @@ class Main extends React.Component {
                 </ScrollMenu>
               </div>
 
-              <div className="section1">BEST ITEM</div>
+              <div className="section1 sectionHead sectionHeadBest">
+                <span className="sectionTitle">BEST ITEM</span>
+                <span className="sectionDesc">가장 많이 찾는 제품</span>
+              </div>
               <div className="scrollArrow">
                 <div id="arrow">
                   <Arrow width="40" height="40" />
@@ -503,32 +522,30 @@ class Main extends React.Component {
                             >
                               {pariItem.map((singleItem) => {
                                 return (
-                                  <ul className="container0">
+                                  <ul className="mainCardWrap" key={singleItem.id}>
                                     <Link
                                       to={"/detail/" + singleItem.id}
-                                      className="stuffBoxSwitch"
-                                      href=""
+                                      className="mainCardLink"
                                     >
-                                      <li id="stuffBox" style={stuffBox}>
-                                        <p>
+                                      <li className="mainCard">
+                                        <div className="mainCardImgBox">
                                           <img
-                                            className="stuffBoxImg"
+                                            className="mainCardImg"
                                             src={
                                               "https://api.jkintl.co.kr" +
-                                              singleItem.attributes.indexImage
-                                                .data.attributes.url
+                                              (singleItem.attributes.indexImage.data.attributes.formats
+                                                ?.medium?.url ||
+                                                singleItem.attributes.indexImage.data.attributes.url)
                                             }
+                                            loading="lazy"
+                                            decoding="async"
+                                            alt={singleItem.attributes.name}
                                           />
+                                        </div>
+                                        <p className="mainCardTag">
+                                          {formatTags(singleItem.attributes.mainDescription)}
                                         </p>
-                                        <p id="stuffName">
-                                          {singleItem.attributes.name}
-                                        </p>
-                                        <p id="stuffSpec" style={textBox}>
-                                          {
-                                            singleItem.attributes
-                                              .mainDescription
-                                          }
-                                        </p>
+                                        <p className="mainCardName">{singleItem.attributes.name}</p>
                                       </li>
                                     </Link>
                                   </ul>
@@ -542,20 +559,19 @@ class Main extends React.Component {
                 </ScrollMenu>
               </div>
 
-              <div className="section1">HOT VIDEO</div>
+              <div className="section1 sectionHead sectionHeadVideo">
+                <span className="sectionTitle">HOT VIDEO</span>
+                <span className="sectionDesc">제품 리뷰 영상</span>
+              </div>
               <div className="container3" id="mainContainer3">
                 <ul className="link1">
                   <li>
-                    <YouTube
-                      id="flexMovie"
+                    <VideoThumb
+                      size="large"
                       videoId={firstMovie.attributes.video_id}
-                    />
-                  </li>
-                  <li>
-                    <YouTube
-                      id="flexMovie1"
-                      videoId={firstMovie.attributes.video_id}
-                      opts={opt}
+                      title={firstMovie.attributes.title}
+                      playing={this.state.playingVideoId === firstMovie.attributes.video_id}
+                      onPlay={this.playVideo}
                     />
                   </li>
                   <li>
@@ -573,20 +589,12 @@ class Main extends React.Component {
                   <li>
                     <ul className="link2">
                       <li>
-                        <YouTube
-                          className="flexMovieSmall"
+                        <VideoThumb
+                          size="small"
                           videoId={secondMovie.attributes.video_id}
-                          opts={opts}
-                        />
-                        <YouTube
-                          className="flexMovieSmall1"
-                          videoId={secondMovie.attributes.video_id}
-                          opts={opts1}
-                        />
-                        <YouTube
-                          className="flexMovieSmall2"
-                          videoId={secondMovie.attributes.video_id}
-                          opts={opts2}
+                          title={secondMovie.attributes.title}
+                          playing={this.state.playingVideoId === secondMovie.attributes.video_id}
+                          onPlay={this.playVideo}
                         />
                       </li>
                       <li>
@@ -611,20 +619,12 @@ class Main extends React.Component {
                   <li>
                     <ul className="link3">
                       <li>
-                        <YouTube
-                          className="flexMovieSmall"
+                        <VideoThumb
+                          size="small"
                           videoId={thirdMovie.attributes.video_id}
-                          opts={opts}
-                        />
-                        <YouTube
-                          className="flexMovieSmall1"
-                          videoId={thirdMovie.attributes.video_id}
-                          opts={opts1}
-                        />
-                        <YouTube
-                          className="flexMovieSmall2"
-                          videoId={thirdMovie.attributes.video_id}
-                          opts={opts2}
+                          title={thirdMovie.attributes.title}
+                          playing={this.state.playingVideoId === thirdMovie.attributes.video_id}
+                          onPlay={this.playVideo}
                         />
                       </li>
                       <li>

@@ -42,8 +42,11 @@
     -->
 
     
-    <!-- 카카오 맵 SDK 스크립트 -->
+    <!-- 카카오 맵 SDK 스크립트
+         지도가 필요한 AsAgency.js 가 직접 불러오므로 여기서는 불러오지 않는다.
+         head 에서 이렇게 불러오면 카카오 서버에 접속이 안 되거나 느릴 때 사이트 전체가 하얗게 멈춘다.
     <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=2d482b470884abbd4351fd5f2775cb64&libraries=services"></script>
+    -->
 
 
 

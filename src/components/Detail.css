@@ -71,9 +71,81 @@ a:active {
   padding: 0;
 }
 
-/* 마지막 상세 이미지 아래 여백 (분할 이미지 사이에는 간격 없음) */
-.bottomImg:last-child {
+/* 상세 이미지 묶음 (분할 이미지 사이에는 간격 없음, 맨 아래에만 여백) */
+.bottomImgList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-bottom: 60px;
+}
+
+/* 첫 번째 이미지 + 더보기 버튼을 올려 둘 상자 */
+.bottomImgBox {
+  position: relative;
+  width: 60%;
+}
+
+.bottomImgBox .bottomImg {
+  width: 100%;
+}
+
+/* 이미지 아래쪽을 흰색으로 흐리게 덮어서 "아래에 더 있다"는 것을 알려 준다 */
+.bottomImgFade {
+  position: absolute;
+  left: 0px;
+  right: 0px;
+  bottom: 0px;
+  height: 220px;
+  max-height: 50%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.75) 55%,
+    rgb(255, 255, 255) 100%
+  );
+}
+
+.moreBtn {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 140px;
+  height: 46px;
+  padding: 0px 24px;
+  background: #fff;
+  border: 1.5px solid #222;
+  border-radius: 23px;
+  color: #222;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.12);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* 아래쪽 화살표(v) */
+.moreBtn::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.moreBtn:hover,
+.moreBtn:focus-visible {
+  background: #222;
+  color: #fff;
 }
 
 .topLeft {
@@ -180,8 +252,23 @@ td {
     padding: 0;
   }
 
-  .bottomImg:last-child {
+  .bottomImgList {
     margin-bottom: 20px;
+  }
+
+  .bottomImgBox {
+    width: 90%;
+  }
+
+  .bottomImgFade {
+    height: 160px;
+  }
+
+  .moreBtn {
+    bottom: 20px;
+    min-width: 120px;
+    height: 42px;
+    font-size: 15px;
   }
 
   .topTitle {

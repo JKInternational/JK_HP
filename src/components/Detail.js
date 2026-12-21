@@ -13,6 +13,7 @@ class Detail extends React.Component {
   state = {
     data: {},
     error: null,
+    showAllImages: false, // "더보기"를 누르기 전에는 첫 번째 상세 이미지만 불러온다
   };
 
   componentDidMount = async () => {
@@ -30,6 +31,67 @@ class Detail extends React.Component {
       alert("페이지 주소가 잘못되었습니다.");
       this.props.navigate(-1);
     }
+  };
+
+  handleShowMore = () => {
+    this.setState({ showAllImages: true });
+  };
+
+  // 상세페이지 이미지 출력.
+  // 이미지가 2장 이상이면 처음에는 첫 번째 이미지만 보여주고,
+  // "더보기"를 눌렀을 때 나머지 이미지를 불러온다. (이미지가 1장이면 버튼 없음)
+  renderDetailImages = () => {
+    const itemData = this.state.data.data && this.state.data.data.data;
+    const images =
+      itemData &&
+      itemData.attributes.detailImage &&
+      itemData.attributes.detailImage.data;
+    if (!images || !images.length) return "";
+
+    const { showAllImages } = this.state;
+    const hasMore = images.length > 1 && !showAllImages;
+    const visibleImages = showAllImages ? images : images.slice(0, 1);
+
+    const makeImg = (item, index) => (
+      <img
+        key={item.id}
+        className="bottomImg"
+        src={"https://api.jkintl.co.kr" + item.attributes.url}
+        width={item.attributes.width || undefined}
+        height={item.attributes.height || undefined}
+        loading={index >= 2 ? "lazy" : undefined}
+        decoding="async"
+        alt=""
+      />
+    );
+
+    return (
+      <div className="bottomImgList">
+        {visibleImages.map((item, index) =>
+          index === 0 ? (
+            <div className="bottomImgBox" key={item.id}>
+              {makeImg(item, index)}
+              {hasMore ? (
+                <>
+                  <div className="bottomImgFade" />
+                  <button
+                    type="button"
+                    className="moreBtn"
+                    onClick={this.handleShowMore}
+                  >
+                    더보기
+                  </button>
+                </>
+              ) : (
+                ""
+              )}
+            </div>
+          ) : (
+            makeImg(item, index)
+          )
+        )}
+      </div>
+    );
   };
 
   render() {
@@ -134,19 +196,7 @@ class Detail extends React.Component {
           <img className='bottomImg' src={ this.state.data.data && this.state.data.data.data.attributes.detailImage.data ?
                     "https://api.jkintl.co.kr" + this.state.data.data.data.attributes.detailImage.data[1].attributes.url : ""  } /> */}
 
-          {this.state.data.data &&
-          this.state.data.data.data.attributes.detailImage.data
-            ? this.state.data.data.data.attributes.detailImage.data.map(
-                (item) => (
-                  <img
-                    key={item.id}
-                    className="bottomImg"
-                    src={"https://api.jkintl.co.kr" + item.attributes.url}
-                    alt=""
-                  />
-                )
-              )
-            : ""}
+          {this.renderDetailImages()}
         </div>
       </>
     );
