@@ -1450,3 +1450,19 @@ form {
     padding-left: 10px;
   }
 }
+
+/* ===== 페이지 제목 (모든 페이지 공통, 모서리가 각진 폰트) ===== */
+.innerContainer1 h1 {
+  font-family: "Pretendard Variable", Pretendard, "NanumGothic", sans-serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  color: #58595b; /* 먹(K) 80% 정도의 진한 회색 */
+}
+
+@media screen and (max-width: 600px) {
+  .innerContainer1 h1 {
+    font-size: 24px;
+  }
+}

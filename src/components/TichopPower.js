@@ -3,7 +3,7 @@ import bannerTichopMobile from "./imgs/bannerTichopMobile.jpg";
 
 import React from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import ProductCard from "./ProductCard";
 import "./Brand.css";
 
 class TichopPower extends React.Component {
@@ -69,24 +69,6 @@ class TichopPower extends React.Component {
   }
 
   render() {
-    const stuffBox = {
-      float: "center",
-      backgroundColor: "white",
-      width: "200px",
-      height: "400px",
-      margin: "10px",
-      padding: "40px",
-    };
-
-    const textBox = {
-      float: "center",
-      backgroundColor: "none",
-      width: "200px",
-      height: "50px",
-      margin: "0px",
-      padding: "0px",
-    };
-
     const { sectionTitles } = this.state;
     return (
       <div className="brandItems">
@@ -122,31 +104,8 @@ class TichopPower extends React.Component {
             <div key={category} className="brandItems1">
               <div className="section">{category}</div>
               <div className="stuffgroup">
-                {items.map((item, index) => (
-                  <ul key={index} className="container0">
-                    <Link
-                      to={"/detail/" + item.id}
-                      className="stuffBoxSwitch"
-                      href=""
-                    >
-                      <li id="stuffBox" style={stuffBox}>
-                        <p>
-                          <img
-                            className="stuffBoxImg"
-                            src={
-                              "https://api.jkintl.co.kr" +
-                              item.attributes.indexImage.data.attributes.url
-                            }
-                            alt={item.attributes.name}
-                          />
-                        </p>
-                        <p id="stuffName">{item.attributes.name}</p>
-                        <p id="stuffSpec" style={textBox}>
-                          {item.attributes.mainDescription}
-                        </p>
-                      </li>
-                    </Link>
-                  </ul>
+                {items.map((item) => (
+                  <ProductCard key={item.id} item={item} />
                 ))}
               </div>
             </div>

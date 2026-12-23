@@ -1,6 +1,6 @@
 import React from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import ProductCard from "./ProductCard";
 import withRouter from "./util.js";
 import QueryString from "qs";
 import "./Brand.css";
@@ -36,7 +36,7 @@ class SearchPage extends React.Component {
     try {
       // console.log(this.props.params.query);
       const response = await axios.get(
-        "https://api.jkintl.co.kr/api/items/?populate=*&_limit=-1&filters[$or][0][description][$containsi]=" +
+        "https://api.jkintl.co.kr/api/items/?populate=*&_limit=-1&pagination[pageSize]=200&filters[$or][0][description][$containsi]=" +
           bbb +
           "&filters[$or][1][name][$containsi]=" +
           bbb +
@@ -78,23 +78,14 @@ class SearchPage extends React.Component {
   };
 
   render() {
-    const stuffBox = {
-      float: "center",
-      backgroundColor: "white",
-      width: "200px",
-      height: "400px",
-      margin: "10px",
-      padding: "40px",
-    };
-
-    const textBox = {
-      float: "center",
-      backgroundColor: "none",
-      width: "200px",
-      height: "50px",
-      margin: "10px",
-      padding: "10px",
-    };
+    // 검색 결과 개수 (결과는 두 개씩 묶여 있으므로 묶음 안의 제품 수를 모두 더한다)
+    const resultGroups =
+      this.state.searchFunction.data && this.state.searchFunction.data.data;
+    const isLoaded = Array.isArray(resultGroups);
+    const resultCount = isLoaded
+      ? resultGroups.reduce((sum, group) => sum + group.length, 0)
+      : 0;
+    const showResultHeader = isLoaded && this.state.searchquery !== "";
 
     // if (this.state.searchFunction) {
     //   console.log("kim");
@@ -127,7 +118,7 @@ class SearchPage extends React.Component {
           </div>
 
           <div className="navbar_search1">
-            <form action="/searchpage">
+            <form action="searchpage">
               <input type="text" name="searchword" placeholder="상품 검색" />
               {/* <Link to="searchpage"> */}
               <input type="submit" value="" id="searchBtn" />
@@ -137,53 +128,26 @@ class SearchPage extends React.Component {
           </div>
 
           <div className="fix_width">
-            {/* <div className="section">검색결과입니다.</div> */}
+            {showResultHeader ? (
+              <div className="section">
+                {resultCount > 0
+                  ? "총 " + resultCount + "개의 제품"
+                  : "검색하신 상품이 없습니다."}
+              </div>
+            ) : (
+              ""
+            )}
 
             <div className="stuffgroup">
-              {this.state.searchFunction.data &&
-              this.state.searchFunction.data.data.map &&
-              this.state.searchFunction.data.data.length > 0 ? (
-                this.state.searchFunction.data.data.map((pairItem) => {
-                  return (
-                    <div class="stuffPairGroup">
-                      {pairItem.map((item) => {
-                        return (
-                          <ul className="container0">
-                            <Link
-                              to={"/detail/" + item.id}
-                              className="stuffBoxSwitch"
-                              href=""
-                            >
-                              <li id="stuffBox" style={stuffBox}>
-                                <p>
-                                  <img
-                                    className="stuffBoxImg"
-                                    src={
-                                      "https://api.jkintl.co.kr" +
-                                      item.attributes.indexImage.data.attributes
-                                        .url
-                                    }
-                                  />
-                                </p>
-                                <p id="stuffName">{item.attributes.name}</p>
-                                <p id="stuffSpec" style={textBox}>
-                                  {item.attributes.mainDescription}
-                                </p>
-                              </li>
-                            </Link>
-                          </ul>
-                        );
-                      })}
+              {resultCount > 0
+                ? resultGroups.map((pairItem, index) => (
+                    <div className="stuffPairGroup" key={index}>
+                      {pairItem.map((item) => (
+                        <ProductCard key={item.id} item={item} />
+                      ))}
                     </div>
-                  );
-                })
-              ) : (
-                <h2 id="noStuff">
-                  {this.state.searchquery == ""
-                    ? ""
-                    : "검색하신 상품이 없습니다."}
-                </h2>
-              )}
+                  ))
+                : ""}
             </div>
             <div id="blank" />
           </div>

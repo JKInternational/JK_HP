@@ -509,3 +509,134 @@ button:active {
 .test {
   max-width: 20vw;
 }
+
+/* =====================================================================
+   브랜드/카테고리 페이지와 검색 결과 디자인 (메인과 같은 모양)
+   ===================================================================== */
+
+/* 배경: 메인과 같은 연한 회색 */
+.brandItems,
+.SearchPage,
+.brandItems .fix_width,
+.SearchPage .fix_width,
+.brandItems1 {
+  background: #f7f7f7;
+}
+
+/* 카드 배치: 넓은 화면 4칸, 중간 화면 2칸 (카드 하나가 가로 300px 차지) */
+.brandItems1 .stuffgroup,
+.SearchPage .stuffgroup {
+  display: grid;
+  grid-template-columns: repeat(4, 300px);
+  justify-content: center;
+}
+
+/* 검색 결과는 두 개씩 묶여 있으므로 묶음 상자를 없애고 카드를 바로 격자에 놓는다 */
+.SearchPage .stuffPairGroup {
+  display: contents;
+}
+
+.SearchPage #noStuff {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+/* 섹션 제목 (예: 체결공구): 진한 회색 막대 + 제목 + 오른쪽 끝까지 가는 선 */
+.brandItems1 .section,
+.SearchPage .section {
+  padding: 72px 30px 24px 30px;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: -0.01em;
+  color: #111;
+  white-space: nowrap;
+}
+
+.brandItems1 .section::before,
+
+.SearchPage .section::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 20px;
+  margin: 0px 10px 0px 0px;
+  background: #444;
+  font-size: 0px;
+  line-height: 0px;
+}
+
+.brandItems1 .section::after,
+
+.SearchPage .section::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  margin: 0px 0px 0px 14px;
+  background: #d9d9d9;
+  font-size: 0px;
+  line-height: 0px;
+}
+
+/* 넓은 화면: 제목 줄 폭 = 카드 4개 폭 */
+@media screen and (min-width: 1230px) {
+  .brandItems1 .section,
+  .SearchPage .section {
+    box-sizing: border-box;
+    width: 1180px;
+    margin: 8px auto;
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+}
+
+/* 중간 화면: 카드가 2칸으로 줄어든다 */
+@media screen and (min-width: 601px) and (max-width: 1229px) {
+  .brandItems1 .stuffgroup,
+  .SearchPage .stuffgroup {
+    grid-template-columns: repeat(2, 300px);
+  }
+
+  .brandItems1 .section,
+
+  .SearchPage .section {
+    box-sizing: border-box;
+    width: 580px;
+    margin: 8px auto;
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+}
+
+/* 모바일: 화면 폭에 맞춰 2칸 */
+@media screen and (max-width: 600px) {
+  .brandItems1 .stuffgroup,
+  .SearchPage .stuffgroup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    padding: 0px 16px;
+  }
+
+  .brandItems1 .mainCardLink,
+  .SearchPage .mainCardLink {
+    margin: 0px 0px 28px 0px;
+  }
+
+  .brandItems1 .mainCard,
+  .SearchPage .mainCard {
+    width: 100%;
+  }
+
+  .brandItems1 .mainCardImgBox,
+  .SearchPage .mainCardImgBox {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .brandItems1 .section,
+
+  .SearchPage .section {
+    margin: 0px;
+    padding: 48px 16px 18px 16px;
+  }
+}

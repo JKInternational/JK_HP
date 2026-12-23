@@ -42,6 +42,25 @@
     -->
 
     
+    <!-- 페이지 제목용 폰트 (Pretendard, SIL OFL 라이선스: 상업적 사용 가능).
+         media="print" + onload 방식이라 폰트를 못 받아도 화면 그리기를 막지 않는다.
+         dynamic-subset 이라 화면에 쓰이는 글자 조각만 내려받는다. -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        crossorigin
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      />
+    </noscript>
+    
     <!-- 카카오 맵 SDK 스크립트
          지도가 필요한 AsAgency.js 가 직접 불러오므로 여기서는 불러오지 않는다.
          head 에서 이렇게 불러오면 카카오 서버에 접속이 안 되거나 느릴 때 사이트 전체가 하얗게 멈춘다.
