@@ -1116,6 +1116,7 @@ form {
 }
 
 .mainCardImgBox {
+  position: relative;
   box-sizing: border-box;
   width: 280px;
   height: 280px;
@@ -1130,9 +1131,12 @@ form {
 }
 
 .mainCardImg {
-  max-width: 88%;
-  max-height: 88%;
-  object-fit: contain;
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: scale-down; /* 칸보다 크면 줄이고, 작으면 원래 크기 유지 */
   transition: transform 0.35s ease;
 }
 
