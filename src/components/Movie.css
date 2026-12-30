@@ -6,7 +6,7 @@
   max-width: 100vw;
   height: auto;
   margin: 0;
-  background: rgb(240, 240, 240);
+  background: #f7f7f7;
 }
 
 @font-face {
@@ -217,4 +217,225 @@ button:active {
 
 #moviePadding {
   margin: 0, 5%;
+}
+/* =====================================================================
+   동영상리뷰 페이지: 탭 + 10개씩 보기 + 페이지 번호
+   ===================================================================== */
+.Movie .fix_width {
+  width: 100%;
+  justify-content: center;
+}
+
+.movieWrap {
+  width: 100%;
+  max-width: 1072px;
+  padding: 0px 20px;
+  box-sizing: border-box;
+}
+
+/* 탭 (전동공구 / 컴프레서 / 기타) */
+.movieTabs {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 8vw, 164px);
+  padding: 56px 0px 0px 0px;
+  margin-bottom: 64px; /* 탭과 영상 사이 간격 */
+}
+
+.movieTab {
+  min-width: 120px;
+  height: 44px;
+  padding: 0px 20px;
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  border-radius: 8px;
+  color: #333;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.movieTab:hover {
+  border-color: #444;
+}
+
+/* 선택된 탭: 배경색, 테두리색, 글자색 변경 + 굵게 */
+.movieTab.active {
+  background: #444;
+  border-color: #444;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 영상 목록: PC 2칸 */
+.movieGrid {
+  list-style: none;
+  margin: 0px;
+  padding: 0px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 480px));
+  column-gap: 72px;
+  justify-content: center;
+}
+
+.movieItem {
+  margin: 0px 0px 56px 0px;
+}
+
+.hvFill {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+}
+
+.movieItem .hvThumbImg {
+  transition: transform 0.35s ease;
+}
+
+.movieTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.movieTitle .ytb_logo {
+  flex: none;
+  width: 30px;
+  height: auto;
+  padding-right: 0px;
+}
+
+.movieTitle h4 {
+  margin: 0px;
+  font-size: 16px;
+  font-weight: normal;
+  line-height: 1.4;
+  color: #222;
+  -webkit-text-stroke: 0px #222;
+  transition: -webkit-text-stroke-width 0.2s ease;
+}
+
+@media (hover: hover) {
+  .movieItem:hover .hvThumbImg {
+    transform: scale(1.04);
+  }
+
+  .movieItem:hover .movieTitle h4 {
+    -webkit-text-stroke-width: 0.5px;
+  }
+}
+
+.movieEmpty {
+  margin: 0px;
+  padding: 40px 0px 120px 0px;
+  text-align: center;
+  font-size: 16px;
+  color: #777;
+}
+
+/* 페이지 번호 (목록 아래 가운데) */
+.moviePager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0px 100px 0px;
+}
+
+.moviePagerSpace {
+  height: 60px;
+}
+
+.pgNum,
+.pgArrow {
+  position: relative;
+  min-width: 38px;
+  height: 38px;
+  padding: 0px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  color: #555;
+  cursor: pointer;
+}
+
+.pgNum:hover,
+.pgArrow:hover:not(:disabled) {
+  background: #e9e9e9;
+}
+
+.pgNum.on {
+  background: #444;
+  color: #fff;
+  font-weight: bold;
+}
+
+.pgArrow::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+
+.pgArrow.next::after {
+  transform: translate(-65%, -50%) rotate(45deg);
+}
+
+.pgArrow.prev::after {
+  transform: translate(-35%, -50%) rotate(-135deg);
+}
+
+.pgArrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pgDots {
+  padding: 0px 4px;
+  color: #999;
+}
+
+/* 화면 폭이 2칸(480px x 2 + 간격 72px)을 담기 어려우면 1칸. 영상이 480px보다 작아지지 않도록 한다 */
+@media screen and (max-width: 1120px) {
+  .movieGrid {
+    grid-template-columns: minmax(0, 480px);
+  }
+}
+
+/* 모바일 */
+@media screen and (max-width: 600px) {
+  .movieWrap {
+    padding: 0px 16px;
+  }
+
+  .movieTabs {
+    gap: 10px;
+    padding-top: 36px;
+    margin-bottom: 36px;
+  }
+
+  .movieTab {
+    flex: 1;
+    min-width: 0px;
+    max-width: 130px;
+    padding: 0px 8px;
+    font-size: 15px;
+  }
+
+  .movieItem {
+    margin-bottom: 36px;
+  }
+
+  .movieTitle h4 {
+    font-size: 15px;
+  }
 }

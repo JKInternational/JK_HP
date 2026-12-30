@@ -1,104 +1,113 @@
 import React, { Component } from "react";
 import axios from "axios";
-import YouTube from "react-youtube";
+import VideoThumb from "./VideoThumb";
 import youtube_logo from "./imgs/youtube_logo.png";
 import "./Movie.css";
+
+const PAGE_SIZE = 10; // 한 화면에 보여줄 영상 수
+
+// section 값(Strapi)과 화면에 보이는 탭 이름
+const TABS = [
+  { key: "power", label: "전동공구" },
+  { key: "comp", label: "컴프레서" },
+  { key: "etc", label: "기타" },
+];
+
+// power, comp 가 아닌 값(비어 있거나 etc 등)은 모두 "기타" 탭으로 모은다.
+const tabOf = (movie) => {
+  const section = movie.attributes.section;
+  return section === "power" || section === "comp" ? section : "etc";
+};
+
+// 페이지 번호 목록 (많을 때는 처음, 현재 주변, 마지막만 보여준다)
+const buildPages = (page, total) => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = [1];
+  const start = Math.max(2, page - 1);
+  const end = Math.min(total - 1, page + 1);
+  if (start > 2) pages.push("...");
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push("...");
+  pages.push(total);
+  return pages;
+};
 
 class Movie extends Component {
   state = {
     movies: [],
-    thumbnails: {},
-    selectedVideoId: null,
-    player: null,
-    isMobile: window.innerWidth <= 768, // 초기 모바일 환경 여부 확인
+    loaded: false,
+    error: false,
+    activeTab: "power",
+    page: 1,
+    playingVideoId: null, // 지금 재생 중인 영상 (한 번에 1개만)
   };
 
-  componentDidMount() {
-    window.addEventListener("resize", this.handleResize); // resize 이벤트 리스너 추가
+  tabsRef = React.createRef();
 
+  componentDidMount() {
     axios
       .get(
         "https://api.jkintl.co.kr/api/movies?populate=&pagination[limit]=-1"
       )
       .then((response) => {
         const movies = response.data.data;
-        const thumbnails = {};
 
-        movies.forEach((movie) => {
-          const videoId = movie.attributes.video_id;
-          const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-          thumbnails[videoId] = thumbnailUrl;
+        // 영상이 있는 첫 번째 탭을 먼저 보여준다 (전동공구가 비어 있을 때 대비)
+        const firstTab = TABS.find((tab) =>
+          movies.some((movie) => tabOf(movie) === tab.key)
+        );
+
+        this.setState({
+          movies,
+          loaded: true,
+          activeTab: firstTab ? firstTab.key : "power",
         });
-
-        this.setState({ movies, thumbnails });
       })
       .catch((error) => {
         console.error("Error fetching movies: ", error);
+        this.setState({ loaded: true, error: true });
       });
   }
 
-  componentWillUnmount() {
-    window.removeEventListener("resize", this.handleResize); // 컴포넌트 언마운트 시 리스너 제거
-  }
-
-  handleResize = () => {
-    // 화면 크기 변경 시 모바일 환경 여부 업데이트
-    this.setState({ isMobile: window.innerWidth <= 768 });
+  selectTab = (key) => {
+    if (key === this.state.activeTab) return;
+    this.setState({ activeTab: key, page: 1, playingVideoId: null });
   };
 
-  selectVideo = (videoId) => {
-    this.setState({ selectedVideoId: videoId });
+  goToPage = (page) => {
+    this.setState({ page, playingVideoId: null }, () => {
+      // 페이지를 넘기면 목록 맨 위(탭 위치)로 올려준다
+      const el = this.tabsRef.current;
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.pageYOffset - 24;
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    });
   };
 
-  onReady = (event) => {
-    this.setState({ player: event.target });
+  playVideo = (videoId) => {
+    this.setState({ playingVideoId: videoId });
   };
 
   render() {
-    const { movies, thumbnails, selectedVideoId, isMobile } = this.state;
+    const { movies, loaded, error, activeTab, page, playingVideoId } =
+      this.state;
 
-    const movieOpts = {
-      height: "270",
-      width: "480",
-      playerVars: {
-        autoplay: 1,
-      },
-    };
+    // 선택한 탭의 영상만 골라서 최신순(new 값이 큰 순서)으로 정렬
+    const tabMovies = movies
+      .filter((movie) => tabOf(movie) === activeTab)
+      .sort(
+        (a, b) =>
+          (parseInt(b.attributes.new, 10) || 0) -
+          (parseInt(a.attributes.new, 10) || 0)
+      );
 
-    const movieOpts1 = {
-      height: "180",
-      width: "320",
-      playerVars: {
-        autoplay: 1,
-      },
-    };
-
-    const sectionMap = {
-      power: "티찹 전동공구",
-      comp: "티찹 컴프레서",
-      etc: "기타",
-    };
-
-    const getKoreanSection = (englishSection) => {
-      return sectionMap[englishSection] || englishSection;
-    };
-
-    const groupedMovies = {};
-    movies.forEach((movie) => {
-      const section = getKoreanSection(movie.attributes.section);
-      if (!groupedMovies[section]) {
-        groupedMovies[section] = [];
-      }
-      groupedMovies[section].push(movie);
-    });
-
-    for (const section in groupedMovies) {
-      groupedMovies[section].sort((a, b) => {
-        const aPriority = parseInt(a.attributes.new);
-        const bPriority = parseInt(b.attributes.new);
-        return bPriority - aPriority;
-      });
-    }
+    const totalPages = Math.max(1, Math.ceil(tabMovies.length / PAGE_SIZE));
+    const currentPage = Math.min(page, totalPages);
+    const pageMovies = tabMovies.slice(
+      (currentPage - 1) * PAGE_SIZE,
+      currentPage * PAGE_SIZE
+    );
 
     return (
       <div className="Movie">
@@ -119,64 +128,88 @@ class Movie extends Component {
         </div>
 
         <div className="fix_width">
-          <div className="groupAlign">
-            {Object.entries(groupedMovies).map(
-              ([section, moviesInSection], index) => (
-                <div
-                  key={index}
-                  className={isMobile ? "container2" : "container1"}
+          <div className="movieWrap">
+            <div className="movieTabs" role="tablist" ref={this.tabsRef}>
+              {TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.key}
+                  className={
+                    "movieTab" + (activeTab === tab.key ? " active" : "")
+                  }
+                  onClick={() => this.selectTab(tab.key)}
                 >
-                  <div className="section">{section}</div>
-                  <ul className="link">
-                    {moviesInSection.map((movie, movieIndex) => (
-                      <li key={movieIndex} className="innerLink">
-                        <ul className="innerLink1">
-                          <li>
-                            {selectedVideoId === movie.attributes.video_id ? (
-                              <YouTube
-                                videoId={selectedVideoId}
-                                opts={isMobile ? movieOpts1 : movieOpts}
-                                onReady={this.onReady}
-                              />
-                            ) : (
-                              <div
-                                className="thumbnail"
-                                onClick={() =>
-                                  this.selectVideo(movie.attributes.video_id)
-                                }
-                              >
-                                <img
-                                  src={thumbnails[movie.attributes.video_id]}
-                                  alt={movie.attributes.title}
-                                  style={{
-                                    objectFit: "cover",
-                                    width: isMobile ? "320px" : "480px",
-                                    height: isMobile ? "180px" : "270px",
-                                  }}
-                                />
-                              </div>
-                            )}
-                          </li>
-                          <li>
-                            <ul className="link_title">
-                              <li>
-                                <img
-                                  className="ytb_logo"
-                                  src={youtube_logo}
-                                  alt="YouTube Logo"
-                                />
-                              </li>
-                              <li>
-                                <h4>{movie.attributes.title}</h4>
-                              </li>
-                            </ul>
-                          </li>
-                        </ul>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {error ? (
+              <p className="movieEmpty">영상을 불러오지 못했습니다.</p>
+            ) : loaded && tabMovies.length === 0 ? (
+              <p className="movieEmpty">등록된 영상이 없습니다.</p>
+            ) : (
+              <ul className="movieGrid">
+                {pageMovies.map((movie) => (
+                  <li key={movie.id} className="movieItem">
+                    <VideoThumb
+                      size="fill"
+                      videoId={movie.attributes.video_id}
+                      title={movie.attributes.title}
+                      playing={playingVideoId === movie.attributes.video_id}
+                      onPlay={this.playVideo}
+                    />
+                    <div className="movieTitle">
+                      <img
+                        className="ytb_logo"
+                        src={youtube_logo}
+                        alt="YouTube Logo"
+                      />
+                      <h4>{movie.attributes.title}</h4>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {totalPages > 1 ? (
+              <nav className="moviePager" aria-label="페이지 선택">
+                <button
+                  type="button"
+                  className="pgArrow prev"
+                  aria-label="이전 페이지"
+                  disabled={currentPage === 1}
+                  onClick={() => this.goToPage(currentPage - 1)}
+                />
+                {buildPages(currentPage, totalPages).map((n, i) =>
+                  n === "..." ? (
+                    <span key={"dots" + i} className="pgDots">
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={n}
+                      type="button"
+                      className={"pgNum" + (n === currentPage ? " on" : "")}
+                      aria-current={n === currentPage ? "page" : undefined}
+                      onClick={() => this.goToPage(n)}
+                    >
+                      {n}
+                    </button>
+                  )
+                )}
+                <button
+                  type="button"
+                  className="pgArrow next"
+                  aria-label="다음 페이지"
+                  disabled={currentPage === totalPages}
+                  onClick={() => this.goToPage(currentPage + 1)}
+                />
+              </nav>
+            ) : (
+              <div className="moviePagerSpace" />
             )}
           </div>
         </div>

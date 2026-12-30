@@ -5,15 +5,14 @@ import React, { useState } from "react";
 // size: "large"(첫 번째 큰 영상) | "small"(오른쪽 작은 영상)
 const VideoThumb = ({ videoId, title, size = "small", playing, onPlay }) => {
   const [useFallback, setUseFallback] = useState(false);
-  const sizeClass = size === "large" ? "hvLarge" : "hvSmall";
+  const sizeClass =
+    size === "fill" ? "hvFill" : size === "large" ? "hvLarge" : "hvSmall";
 
   if (playing) {
     return (
       <div className={"hvThumb " + sizeClass}>
         <iframe
-          src={
-            "https://www.youtube.com/embed/" + videoId + "?autoplay=1&rel=0"
-          }
+          src={"https://www.youtube.com/embed/" + videoId + "?autoplay=1&rel=0"}
           title={title}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
