@@ -14,6 +14,7 @@ class Detail extends React.Component {
     data: {},
     error: null,
     showAllImages: false, // "더보기"를 누르기 전에는 첫 번째 상세 이미지만 불러온다
+    hasReviewVideo: false, // 이 모델명의 리뷰 영상이 있을 때만 버튼 표시
   };
 
   componentDidMount = async () => {
@@ -21,15 +22,40 @@ class Detail extends React.Component {
       const response = await axios.get(
         "https://api.jkintl.co.kr/api/items/" +
           String(this.props.params.id) +
-          "?populate=*"
+          "?populate=*",
       );
       this.setState({ data: response });
+      // 이 모델명과 정확히 일치하는 keywords를 가진 리뷰 영상이 있는지 확인
+      this.checkReviewVideo(
+        response.data.data && response.data.data.attributes.name,
+      );
     } catch (error) {
       this.setState({ error });
     }
     if (!this.state.data.data || this.state.error) {
       alert("페이지 주소가 잘못되었습니다.");
       this.props.navigate(-1);
+    }
+  };
+
+  // 영상 keywords를 쉼표로 나눈 단어 중 하나가 모델명과 정확히 일치할 때만
+  // "리뷰 영상 보러가기" 버튼을 보여준다. (TSD-16BL과 TSD-16BL-B 구분)
+  checkReviewVideo = async (modelName) => {
+    if (!modelName) return;
+    try {
+      const response = await axios.get(
+        "https://api.jkintl.co.kr/api/movies?pagination[limit]=-1&fields[0]=keywords",
+      );
+      const target = modelName.trim().toLowerCase();
+      const hasReviewVideo = response.data.data.some((movie) =>
+        (movie.attributes.keywords || "")
+          .split(",")
+          .some((word) => word.trim().toLowerCase() === target),
+      );
+      this.setState({ hasReviewVideo });
+    } catch (error) {
+      // 영상 목록을 못 불러와도 상세페이지는 그대로 보여준다
+      console.error("Error fetching movies: ", error);
     }
   };
 
@@ -88,7 +114,7 @@ class Detail extends React.Component {
             </div>
           ) : (
             makeImg(item, index)
-          )
+          ),
         )}
       </div>
     );
@@ -158,7 +184,7 @@ class Detail extends React.Component {
                                   </td>
                                 </tr>
                               );
-                            }
+                            },
                           )
                         : ""}
                     </tbody>
@@ -188,6 +214,61 @@ class Detail extends React.Component {
                       : ""}
                   </h3>
                 </li>
+                {this.state.hasReviewVideo ? (
+                  <li>
+                    <style>{`
+                      .reviewVideoBtn {
+                        margin-top: 24px;
+                        padding: 12px;
+                        background: #f0f0f0;
+                        border: 0;
+                        border-radius: 8px;
+                        color: #444;
+                        font-family: inherit;
+                        font-size: 16px;
+                        font-weight: 500;
+                        cursor: pointer;
+                        transition: background 0.2s ease, color 0.2s ease;
+                      }
+                      .reviewVideoBtn:hover,
+                      .reviewVideoBtn:active {
+                        background: #444;
+                        color: #fff;
+                        font-weight: bold;
+                      }
+                    `}</style>
+                    <button
+                      type="button"
+                      className="reviewVideoBtn"
+                      onClick={() =>
+                        this.props.navigate(
+                          "/movie?q=" +
+                            encodeURIComponent(
+                              this.state.data.data.data.attributes.name,
+                            ),
+                        )
+                      }
+                    >
+                      <svg
+                        width="26"
+                        height="18"
+                        viewBox="0 0 28 20"
+                        aria-hidden="true"
+                        style={{
+                          marginRight: "8px",
+                          verticalAlign: "-4px",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <rect width="28" height="20" rx="5" fill="#ff0000" />
+                        <path d="M11 5.5v9l8-4.5z" fill="#fff" />
+                      </svg>
+                      리뷰 영상 보러가기
+                    </button>
+                  </li>
+                ) : (
+                  ""
+                )}
               </ul>
             </li>
           </ul>

@@ -3,11 +3,13 @@ import axios from "axios";
 import VideoThumb from "./VideoThumb";
 import youtube_logo from "./imgs/youtube_logo.png";
 import "./Movie.css";
+import withRouter from "./util.js";
 
 const PAGE_SIZE = 10; // 한 화면에 보여줄 영상 수
 
 // section 값(Strapi)과 화면에 보이는 탭 이름
 const TABS = [
+  { key: "all", label: "전체" },
   { key: "power", label: "전동공구" },
   { key: "comp", label: "컴프레서" },
   { key: "etc", label: "기타" },
@@ -17,6 +19,20 @@ const TABS = [
 const tabOf = (movie) => {
   const section = movie.attributes.section;
   return section === "power" || section === "comp" ? section : "etc";
+};
+
+// 검색 비교용 정규화: 대소문자, 띄어쓰기, 하이픈 차이를 무시한다.
+// 예) "tdm max" 로 "TDM-MAX" 를 찾을 수 있다.
+const normalize = (value) => (value || "").toLowerCase().replace(/[\s-]+/g, "");
+
+// 제목과 keywords(Strapi) 중 하나라도 검색어를 포함하면 일치
+const matchesSearch = (movie, query) => {
+  const q = normalize(query);
+  if (!q) return true;
+  return (
+    normalize(movie.attributes.title).includes(q) ||
+    normalize(movie.attributes.keywords).includes(q)
+  );
 };
 
 // 페이지 번호 목록 (많을 때는 처음, 현재 주변, 마지막만 보여준다)
@@ -37,31 +53,34 @@ class Movie extends Component {
     movies: [],
     loaded: false,
     error: false,
-    activeTab: "power",
+    activeTab: "all",
+    // 상세페이지에서 /movie?q=모델명 으로 넘어오면 검색창에 자동으로 채운다
+    searchQuery:
+      new URLSearchParams(
+        this.props.location ? this.props.location.search : "",
+      ).get("q") || "",
     page: 1,
     playingVideoId: null, // 지금 재생 중인 영상 (한 번에 1개만)
+    searchFocused: false,
+    isMobile:
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 600px)").matches,
   };
 
   tabsRef = React.createRef();
 
   componentDidMount() {
+    this.mobileQuery = window.matchMedia("(max-width: 600px)");
+    this.onMobileChange = (event) => this.setState({ isMobile: event.matches });
+    if (this.mobileQuery.addEventListener) {
+      this.mobileQuery.addEventListener("change", this.onMobileChange);
+    } else if (this.mobileQuery.addListener) {
+      this.mobileQuery.addListener(this.onMobileChange);
+    }
     axios
-      .get(
-        "https://api.jkintl.co.kr/api/movies?populate=&pagination[limit]=-1"
-      )
+      .get("https://api.jkintl.co.kr/api/movies?populate=&pagination[limit]=-1")
       .then((response) => {
-        const movies = response.data.data;
-
-        // 영상이 있는 첫 번째 탭을 먼저 보여준다 (전동공구가 비어 있을 때 대비)
-        const firstTab = TABS.find((tab) =>
-          movies.some((movie) => tabOf(movie) === tab.key)
-        );
-
-        this.setState({
-          movies,
-          loaded: true,
-          activeTab: firstTab ? firstTab.key : "power",
-        });
+        this.setState({ movies: response.data.data, loaded: true });
       })
       .catch((error) => {
         console.error("Error fetching movies: ", error);
@@ -69,9 +88,49 @@ class Movie extends Component {
       });
   }
 
+  componentWillUnmount() {
+    if (!this.mobileQuery) return;
+    if (this.mobileQuery.removeEventListener) {
+      this.mobileQuery.removeEventListener("change", this.onMobileChange);
+    } else if (this.mobileQuery.removeListener) {
+      this.mobileQuery.removeListener(this.onMobileChange);
+    }
+  }
+
+  componentDidUpdate(prevProps) {
+    // 주소의 ?q= 값이 바뀌면(상세페이지에서 다시 넘어온 경우 등) 검색어를 맞춘다
+    const prevSearch = prevProps.location ? prevProps.location.search : "";
+    const search = this.props.location ? this.props.location.search : "";
+    if (prevSearch !== search) {
+      this.setState({
+        searchQuery: new URLSearchParams(search).get("q") || "",
+        page: 1,
+        playingVideoId: null,
+      });
+    }
+  }
+
   selectTab = (key) => {
-    if (key === this.state.activeTab) return;
-    this.setState({ activeTab: key, page: 1, playingVideoId: null });
+    // 검색 중 흐려진 탭을 누르면 검색을 지우고 그 탭으로 이동한다
+    if (!this.state.searchQuery.trim() && key === this.state.activeTab) return;
+    this.setState({
+      activeTab: key,
+      searchQuery: "",
+      page: 1,
+      playingVideoId: null,
+    });
+  };
+
+  onSearchChange = (event) => {
+    this.setState({
+      searchQuery: event.target.value,
+      page: 1,
+      playingVideoId: null,
+    });
+  };
+
+  clearSearch = () => {
+    this.setState({ searchQuery: "", page: 1, playingVideoId: null });
   };
 
   goToPage = (page) => {
@@ -90,23 +149,39 @@ class Movie extends Component {
   };
 
   render() {
-    const { movies, loaded, error, activeTab, page, playingVideoId } =
-      this.state;
+    const {
+      movies,
+      loaded,
+      error,
+      activeTab,
+      searchQuery,
+      page,
+      playingVideoId,
+    } = this.state;
 
-    // 선택한 탭의 영상만 골라서 최신순(new 값이 큰 순서)으로 정렬
-    const tabMovies = movies
-      .filter((movie) => tabOf(movie) === activeTab)
+    const isSearching = searchQuery.trim() !== "";
+    const tabsDimmed = isSearching || this.state.searchFocused;
+
+    // 검색 중이면 카테고리와 상관없이 전체 영상에서 찾고,
+    // 아니면 선택한 탭(전체 탭은 모든 영상)의 영상만 보여준다.
+    // 어느 경우든 최신순(new 값이 큰 순서)으로 정렬한다.
+    const visibleMovies = movies
+      .filter((movie) =>
+        isSearching
+          ? matchesSearch(movie, searchQuery)
+          : activeTab === "all" || tabOf(movie) === activeTab,
+      )
       .sort(
         (a, b) =>
           (parseInt(b.attributes.new, 10) || 0) -
-          (parseInt(a.attributes.new, 10) || 0)
+          (parseInt(a.attributes.new, 10) || 0),
       );
 
-    const totalPages = Math.max(1, Math.ceil(tabMovies.length / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(visibleMovies.length / PAGE_SIZE));
     const currentPage = Math.min(page, totalPages);
-    const pageMovies = tabMovies.slice(
+    const pageMovies = visibleMovies.slice(
       (currentPage - 1) * PAGE_SIZE,
-      currentPage * PAGE_SIZE
+      currentPage * PAGE_SIZE,
     );
 
     return (
@@ -115,9 +190,9 @@ class Movie extends Component {
           <div className="innerContainer1">
             <div className="category">
               <span>Home</span>
-              <span>></span>
+              <span>{">"}</span>
               <span>제품리뷰</span>
-              <span>></span>
+              <span>{">"}</span>
               <span>동영상리뷰</span>
             </div>
             <p>
@@ -129,15 +204,53 @@ class Movie extends Component {
 
         <div className="fix_width">
           <div className="movieWrap">
-            <div className="movieTabs" role="tablist" ref={this.tabsRef}>
+            <div className="movieSearch">
+              <input
+                type="search"
+                className="movieSearchInput"
+                placeholder={
+                  this.state.isMobile
+                    ? "모델명 또는 제품명으로 검색해보세요."
+                    : "모델명 또는 제품명으로 검색해보세요. ex) TDM-MAX, 커플러 등"
+                }
+                value={searchQuery}
+                onChange={this.onSearchChange}
+                onFocus={() => this.setState({ searchFocused: true })}
+                onBlur={() => this.setState({ searchFocused: false })}
+                aria-label="동영상 검색"
+              />
+              {isSearching ? (
+                <button
+                  type="button"
+                  className="movieSearchClear"
+                  onClick={this.clearSearch}
+                >
+                  지우기
+                </button>
+              ) : null}
+            </div>
+
+            {isSearching && loaded && !error ? (
+              <p className="movieSearchCount">
+                검색 결과 {visibleMovies.length}개
+              </p>
+            ) : null}
+
+            <div
+              className={"movieTabs" + (tabsDimmed ? " searching" : "")}
+              role="tablist"
+              ref={this.tabsRef}
+            >
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
                   type="button"
                   role="tab"
-                  aria-selected={activeTab === tab.key}
+                  aria-selected={!tabsDimmed && activeTab === tab.key}
                   className={
-                    "movieTab" + (activeTab === tab.key ? " active" : "")
+                    "movieTab" +
+                    (tab.key === "all" ? " movieTabAll" : "") +
+                    (!tabsDimmed && activeTab === tab.key ? " active" : "")
                   }
                   onClick={() => this.selectTab(tab.key)}
                 >
@@ -148,8 +261,12 @@ class Movie extends Component {
 
             {error ? (
               <p className="movieEmpty">영상을 불러오지 못했습니다.</p>
-            ) : loaded && tabMovies.length === 0 ? (
-              <p className="movieEmpty">등록된 영상이 없습니다.</p>
+            ) : loaded && visibleMovies.length === 0 ? (
+              <p className="movieEmpty">
+                {isSearching
+                  ? "검색 결과가 없습니다."
+                  : "등록된 영상이 없습니다."}
+              </p>
             ) : (
               <ul className="movieGrid">
                 {pageMovies.map((movie) => (
@@ -198,7 +315,7 @@ class Movie extends Component {
                     >
                       {n}
                     </button>
-                  )
+                  ),
                 )}
                 <button
                   type="button"
@@ -218,4 +335,4 @@ class Movie extends Component {
   }
 }
 
-export default Movie;
+export default withRouter(Movie);

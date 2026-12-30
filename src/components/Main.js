@@ -15,6 +15,7 @@ import "./hideScrollbar.css";
 import axios from "axios";
 import formatTags from "./formatTags";
 import VideoThumb from "./VideoThumb";
+import ProductCard from "./ProductCard";
 
 // 메인에서 NEW ARRIVAL / BEST ITEM 에 보여줄 최대 제품 수
 const MAIN_ITEM_LIMIT = 8;
@@ -465,33 +466,10 @@ class Main extends React.Component {
                             >
                               {pairItem.map((singleItem) => {
                                 return (
-                                  <ul className="mainCardWrap" key={singleItem.id}>
-                                    <Link
-                                      to={"/detail/" + singleItem.id}
-                                      className="mainCardLink"
-                                    >
-                                      <li className="mainCard">
-                                        <div className="mainCardImgBox">
-                                          <img
-                                            className="mainCardImg"
-                                            src={
-                                              "https://api.jkintl.co.kr" +
-                                              (singleItem.attributes.indexImage.data.attributes.formats
-                                                ?.medium?.url ||
-                                                singleItem.attributes.indexImage.data.attributes.url)
-                                            }
-                                            loading="lazy"
-                                            decoding="async"
-                                            alt={singleItem.attributes.name}
-                                          />
-                                        </div>
-                                        <p className="mainCardTag">
-                                          {formatTags(singleItem.attributes.mainDescription)}
-                                        </p>
-                                        <p className="mainCardName">{singleItem.attributes.name}</p>
-                                      </li>
-                                    </Link>
-                                  </ul>
+                                  <ProductCard
+                                    key={singleItem.id}
+                                    item={singleItem}
+                                  />
                                 );
                               })}
                             </div>
@@ -522,33 +500,10 @@ class Main extends React.Component {
                             >
                               {pariItem.map((singleItem) => {
                                 return (
-                                  <ul className="mainCardWrap" key={singleItem.id}>
-                                    <Link
-                                      to={"/detail/" + singleItem.id}
-                                      className="mainCardLink"
-                                    >
-                                      <li className="mainCard">
-                                        <div className="mainCardImgBox">
-                                          <img
-                                            className="mainCardImg"
-                                            src={
-                                              "https://api.jkintl.co.kr" +
-                                              (singleItem.attributes.indexImage.data.attributes.formats
-                                                ?.medium?.url ||
-                                                singleItem.attributes.indexImage.data.attributes.url)
-                                            }
-                                            loading="lazy"
-                                            decoding="async"
-                                            alt={singleItem.attributes.name}
-                                          />
-                                        </div>
-                                        <p className="mainCardTag">
-                                          {formatTags(singleItem.attributes.mainDescription)}
-                                        </p>
-                                        <p className="mainCardName">{singleItem.attributes.name}</p>
-                                      </li>
-                                    </Link>
-                                  </ul>
+                                  <ProductCard
+                                    key={singleItem.id}
+                                    item={singleItem}
+                                  />
                                 );
                               })}
                             </div>
@@ -570,7 +525,10 @@ class Main extends React.Component {
                       size="large"
                       videoId={firstMovie.attributes.video_id}
                       title={firstMovie.attributes.title}
-                      playing={this.state.playingVideoId === firstMovie.attributes.video_id}
+                      playing={
+                        this.state.playingVideoId ===
+                        firstMovie.attributes.video_id
+                      }
                       onPlay={this.playVideo}
                     />
                   </li>
@@ -593,7 +551,10 @@ class Main extends React.Component {
                           size="small"
                           videoId={secondMovie.attributes.video_id}
                           title={secondMovie.attributes.title}
-                          playing={this.state.playingVideoId === secondMovie.attributes.video_id}
+                          playing={
+                            this.state.playingVideoId ===
+                            secondMovie.attributes.video_id
+                          }
                           onPlay={this.playVideo}
                         />
                       </li>
@@ -623,7 +584,10 @@ class Main extends React.Component {
                           size="small"
                           videoId={thirdMovie.attributes.video_id}
                           title={thirdMovie.attributes.title}
-                          playing={this.state.playingVideoId === thirdMovie.attributes.video_id}
+                          playing={
+                            this.state.playingVideoId ===
+                            thirdMovie.attributes.video_id
+                          }
                           onPlay={this.playVideo}
                         />
                       </li>
