@@ -215,18 +215,19 @@ class Detail extends React.Component {
                   </h3>
                 </li>
                 {this.state.hasReviewVideo ? (
-                  <li>
+                  <li className="reviewVideoLi">
                     <style>{`
+                      .reviewVideoLi { margin: 6px 0 24px; }
                       .reviewVideoBtn {
-                        margin-top: 24px;
-                        padding: 12px;
+                        padding: 8px;
                         background: #f0f0f0;
                         border: 0;
                         border-radius: 8px;
                         color: #444;
                         font-family: inherit;
-                        font-size: 16px;
+                        font-size: 14px;
                         font-weight: 500;
+                        white-space: nowrap;
                         cursor: pointer;
                         transition: background 0.2s ease, color 0.2s ease;
                       }
@@ -250,13 +251,13 @@ class Detail extends React.Component {
                       }
                     >
                       <svg
-                        width="26"
-                        height="18"
+                        width="22"
+                        height="16"
                         viewBox="0 0 28 20"
                         aria-hidden="true"
                         style={{
-                          marginRight: "8px",
-                          verticalAlign: "-4px",
+                          marginRight: "6px",
+                          verticalAlign: "-3px",
                           flexShrink: 0,
                         }}
                       >
